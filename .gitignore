@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.egg-info
+proto_gen/
+robonix_mcp_types/
+rbnx-build/

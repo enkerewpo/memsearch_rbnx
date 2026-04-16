@@ -1,0 +1,29 @@
+# memsearch_rbnx — long-term agent memory provider for Robonix.
+#
+# Serves contracts robonix/srv/memory/{search,save,compact} as MCP tools
+# (FastMCP / streamable HTTP). Backend: Milvus-Lite + onnxruntime / ollama
+# embeddings via the `memsearch` PyPI package.
+manifestVersion: 1
+
+build:
+  script: scripts/build.sh
+
+package:
+  id: com.robonix.pkg.memsearch
+  name: memsearch_rbnx
+  version: 0.1.0
+  vendor: robonix
+  description: >-
+    MCP-only long-term memory service. Pilot prefetches context via
+    search_memory before each VLM round, and writes salient facts back via
+    save_memory. compact_memory is invoked at session end.
+  license: MulanPSL-2.0
+
+nodes:
+  - id: com.robonix.services.memsearch
+    type: python
+    start: |
+      set -e
+      PKG="$(pwd)"
+      export PYTHONPATH="$PKG/src:$PKG/proto_gen:${PYTHONPATH:-}"
+      exec python3 -m memsearch_service.service > "$PKG/memsearch.log" 2>&1
